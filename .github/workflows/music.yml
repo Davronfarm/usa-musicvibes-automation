@@ -1,0 +1,16 @@
+
+name: USA Music Vibes
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 15 * * *"
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start music automation
+        run: |
+          echo "USA Music Vibes started"
+          echo "Automation environment is ready"
