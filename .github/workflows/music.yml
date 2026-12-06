@@ -51,7 +51,7 @@ jobs:
                       "categoryId": "10"
                   },
                   "status": {
-                      "privacyStatus": "public"
+                      "privacyStatus": "private"
                   }
               },
               media_body=MediaFileUpload(files[0], resumable=True)
