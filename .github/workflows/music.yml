@@ -1,9 +1,14 @@
+
 name: USA Music Vibes
 
 on:
   workflow_dispatch:
   schedule:
     - cron: '0 14 * * *'
+
+permissions:
+  contents: write
+
 jobs:
   upload:
     runs-on: ubuntu-latest
@@ -12,24 +17,38 @@ jobs:
       - name: Get files
         uses: actions/checkout@v4
 
-      - name: Install Python packages
+      - name: Install packages
         run: pip install google-api-python-client google-auth google-auth-httplib2
 
-      - name: Upload video to YouTube
+      - name: Upload new video
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
           python - <<'PY'
-          import os, glob
+          import os, glob, subprocess
           from google.oauth2.credentials import Credentials
           from googleapiclient.discovery import build
           from googleapiclient.http import MediaFileUpload
 
-          files = glob.glob("**/*.mp4", recursive=True)
-          if not files:
-              raise Exception("videos papkasida MP4 video topilmadi")
+          files = sorted(glob.glob("videos/*.mp4"))
+          uploaded_file = ".uploaded_videos.txt"
+
+          if os.path.exists(uploaded_file):
+              with open(uploaded_file) as f:
+                  done = set(f.read().splitlines())
+          else:
+              done = set()
+
+          pending = [x for x in files if x not in done]
+
+          if not pending:
+              print("Yangi video yo'q.")
+              raise SystemExit(0)
+
+          video = pending[0]
+          print("Yuklanmoqda:", video)
 
           credentials = Credentials(
               None,
@@ -50,13 +69,20 @@ jobs:
                       "description": "Enjoy music with USA Music Vibes!",
                       "categoryId": "10"
                   },
-                  "status": {
-                      "privacyStatus": "private"
-                  }
+                  "status": {"privacyStatus": "private"}
               },
-              media_body=MediaFileUpload(files[0], resumable=True)
+              media_body=MediaFileUpload(video, resumable=True)
           )
 
           response = request.execute()
           print("YouTube video ID:", response["id"])
+
+          with open(uploaded_file, "a") as f:
+              f.write(video + "\n")
+
+          subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+          subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+          subprocess.run(["git", "add", uploaded_file], check=True)
+          subprocess.run(["git", "commit", "-m", "Mark video as uploaded"], check=True)
+          subprocess.run(["git", "push"], check=True)
           PY
