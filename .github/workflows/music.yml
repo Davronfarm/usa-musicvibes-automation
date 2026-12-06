@@ -149,7 +149,7 @@ jobs:
                       ]
                   },
                   "status": {
-                      "privacyStatus": "private"
+                      "privacyStatus": "Public"
                   }
               },
               media_body=MediaFileUpload(
