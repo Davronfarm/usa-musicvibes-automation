@@ -2,7 +2,8 @@ name: USA Music Vibes
 
 on:
   workflow_dispatch:
-
+  schedule:
+    - cron: '0 14 * * *'
 jobs:
   upload:
     runs-on: ubuntu-latest
