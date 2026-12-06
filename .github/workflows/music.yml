@@ -26,7 +26,7 @@ jobs:
           from googleapiclient.discovery import build
           from googleapiclient.http import MediaFileUpload
 
-          files = glob.glob("videos/*.mp4")
+          files = glob.glob("**/*.mp4", recursive=True)
           if not files:
               raise Exception("videos papkasida MP4 video topilmadi")
 
