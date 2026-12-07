@@ -36,7 +36,6 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          FAL_KEY: ${{ secrets.FAL_KEY }}
         run: |
           python - <<'PY'
           import os
@@ -56,96 +55,29 @@ jobs:
           audio_file = "music.wav"
           video_file = f"videos/USA_Music_Vibes_{stamp}.mp4"
 
-          print("1. AI vokalli musiqa generatori tayyorlanmoqda...")
+          print("1. Bepul MusicGen modeli yuklanmoqda...")
+          # GitHub Actions CPU runner: no paid API and no external billing.
+          model_name = "facebook/musicgen-small"
+          processor = AutoProcessor.from_pretrained(model_name)
+          model = MusicgenForConditionalGeneration.from_pretrained(model_name)
+          model.eval()
 
-          if os.environ.get("FAL_KEY"):
-              import fal_client
-              import requests
-
-              print("2. ACE-Step orqali yangi vokalli qo'shiq yaratilmoqda...")
-              tags = (
-                  "modern US pop, contemporary R&B, catchy radio pop, "
-                  "soulful lead vocals, layered vocal harmonies, synth-pop, "
-                  "punchy drums, warm bass, polished studio production"
+          prompt = (
+              "Modern 2026-style US pop and contemporary R&B instrumental, "
+              "catchy bright synth hook, warm bass, crisp punchy drums, "
+              "uplifting emotional chords, polished radio-ready production, "
+              "dynamic arrangement, no vocals"
+          )
+          print("2. Bepul instrumental musiqa yaratilmoqda...")
+          inputs = processor(text=[prompt], padding=True, return_tensors="pt")
+          with torch.no_grad():
+              audio_values = model.generate(
+                  **inputs, max_new_tokens=512, do_sample=True, guidance_scale=3
               )
-              lyrics = """[verse]
-              City lights are calling, I can feel the night
-              Every road before me turns into a light
-              I was chasing echoes, now I hear my name
-              Every little heartbeat says we're not the same
-
-              [pre-chorus]
-              We don't need a reason, we don't need to hide
-              Feel the rhythm rising, let it take us high
-
-              [chorus]
-              We come alive, alive tonight
-              Hands to the sky, we're burning bright
-              No looking back, no slowing down
-              We're making our own sound
-              We come alive, alive tonight
-
-              [verse]
-              New dreams on the horizon, colors in the rain
-              Turning all the silence into something brave
-              Every step is music, every breath is new
-              When the world is moving, I move with you
-
-              [bridge]
-              Oh, let the moment carry us away
-              Oh, we're stronger than yesterday
-
-              [chorus]
-              We come alive, alive tonight
-              Hands to the sky, we're burning bright
-              No looking back, no slowing down
-              We're making our own sound
-              We come alive, alive tonight
-              """
-              print("2. ACE-Step orqali inglizcha vokalli qo'shiq yaratilmoqda...")
-              result = fal_client.subscribe(
-                  "fal-ai/ace-step",
-                  arguments={
-                      "tags": tags,
-                      "lyrics": lyrics,
-                      "duration": 180,
-                      "enable_safety_checker": True,
-                      "number_of_steps": 27
-                  },
-                  with_logs=True
-              )
-              audio_url = result.get("audio", {}).get("url")
-              if not audio_url:
-                  raise RuntimeError("ACE-Step did not return an audio URL: " + str(result))
-              response = requests.get(audio_url, timeout=300)
-              response.raise_for_status()
-              with open(audio_file, "wb") as audio_out:
-                  audio_out.write(response.content)
-              print("Vokalli qo'shiq tayyor:", audio_file)
-          else:
-              print("FAL_KEY topilmadi. Hozirgi MusicGen instrumental rejimida ishlaydi.")
-              print("Vokal uchun GitHub Settings > Secrets and variables > Actions bo'limiga FAL_KEY qo'shing.")
-              from transformers import AutoProcessor, MusicgenForConditionalGeneration
-
-              model_name = "facebook/musicgen-small"
-              processor = AutoProcessor.from_pretrained(model_name)
-              model = MusicgenForConditionalGeneration.from_pretrained(model_name)
-              model.eval()
-              prompt = (
-                  "Modern energetic electronic dance pop instrumental, "
-                  "catchy memorable synthesizer melody, powerful punchy bass, "
-                  "crisp modern drums, uplifting emotional chord progression, "
-                  "layered futuristic synths, polished professional pop production, "
-                  "radio quality sound, dynamic arrangement, no vocals"
-              )
-              inputs = processor(text=[prompt], padding=True, return_tensors="pt")
-              with torch.no_grad():
-                  audio_values = model.generate(
-                      **inputs, max_new_tokens=1500, do_sample=True, guidance_scale=3
-                  )
-              sample_rate = model.config.audio_encoder.sampling_rate
-              audio = np.clip(audio_values[0, 0].cpu().numpy(), -1, 1)
-              wavfile.write(audio_file, sample_rate, (audio * 32767).astype(np.int16))
+          sample_rate = model.config.audio_encoder.sampling_rate
+          audio = np.clip(audio_values[0, 0].cpu().numpy(), -1, 1)
+          wavfile.write(audio_file, sample_rate, (audio * 32767).astype(np.int16))
+          print("Musiqa tayyor:", audio_file)
 
           print("3. Full HD animatsion video tayyorlanmoqda...")
 
@@ -204,7 +136,7 @@ jobs:
               part="snippet,status",
               body={
                   "snippet": {
-                      "title": f"Original Pop & R&B Song with Vocals | USA Music Vibes {stamp}",
+                      "title": f"Modern Pop & R&B Instrumental | USA Music Vibes {stamp}",
                       "description": (
                           "Discover fresh electronic pop instrumentals "
                           "with USA Music Vibes.\n\n"
@@ -217,7 +149,7 @@ jobs:
                           "modern pop music",
                           "dance music",
                           "synth music",
-                          "AI vocal music",
+                          "AI instrumental music",
                           "R&B music",
                           "USA Music Vibes"
                       ]
