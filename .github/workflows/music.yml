@@ -59,12 +59,11 @@ jobs:
           model.eval()
 
           prompt = (
-              "Modern upbeat electronic pop instrumental, "
-              "catchy melodic synthesizer hooks, deep punchy bass, "
-              "energetic dance beat, uplifting emotional atmosphere, "
-              "rich layered synthesizers, polished contemporary "
-              "American pop production, professional studio quality, "
-              "no vocals"
+              "Modern energetic electronic dance pop instrumental, "
+              "catchy memorable synthesizer melody, powerful punchy bass, "
+              "crisp modern drums, uplifting emotional chord progression, "
+              "layered futuristic synths, polished professional pop production, "
+              "radio quality sound, dynamic arrangement, no vocals"
           )
 
           print("2. Yangi AI musiqa yaratilmoqda...")
@@ -93,7 +92,7 @@ jobs:
               (audio * 32767).astype(np.int16)
           )
 
-          print("3. Animatsion video tayyorlanmoqda...")
+          print("3. Full HD animatsion video tayyorlanmoqda...")
 
           command = [
               "ffmpeg", "-y",
@@ -101,22 +100,24 @@ jobs:
               "-f", "lavfi", "-i",
               "color=c=0x080d20:s=1920x1080:r=25:d=180",
               "-filter_complex",
-              "[1:v]hue=h='15+25*sin(t/7)':s=1.5,"
-              "drawgrid=width=120:height=120:thickness=1:"
-              "color=0x27345a@0.35[bg];"
-              "[0:a]asplit=2[a1][a2];"
-              "[a1]showwaves=s=1500x220:mode=cline:rate=25:"
+              "[1:v]hue=h='15+35*sin(t/6)':s=1.8,"
+              "drawgrid=width=90:height=90:thickness=2:"
+              "color=0x365080@0.45[bg];"
+              "[0:a]showwaves=s=1920x760:mode=cline:rate=25:"
               "colors=0x00e5ff|0xff3cac[wave];"
-              "[a2]showspectrum=s=1500x180:mode=combined:"
-              "color=rainbow:slide=scroll:scale=log[spec];"
-              "[bg][spec]overlay=(W-w)/2:H*0.58[base];"
-              "[base][wave]overlay=(W-w)/2:H*0.30,"
+              "[bg][wave]overlay=0:230,"
               "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:"
-              "text='USA MUSIC VIBES':fontcolor=white:fontsize=64:"
-              "x=(w-text_w)/2:y=100[v]",
+              "text='USA MUSIC VIBES':fontcolor=white:fontsize=76:"
+              "x=(w-text_w)/2:y=55,"
+              "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:"
+              "text='OFFICIAL MUSIC':fontcolor=0x00e5ff:fontsize=30:"
+              "x=(w-text_w)/2:y=155,"
+              "setsar=1[v]",
               "-map", "[v]",
               "-map", "0:a",
               "-t", "180",
+              "-s", "1920x1080",
+              "-aspect", "16:9",
               "-c:v", "libx264",
               "-preset", "veryfast",
               "-pix_fmt", "yuv420p",
@@ -182,3 +183,4 @@ jobs:
           print("YouTube video ID:", response["id"])
           print("Video:", "https://www.youtube.com/watch?v=" + response["id"])
           PY
+          
