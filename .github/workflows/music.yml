@@ -59,21 +59,51 @@ jobs:
               import requests
 
               print("2. ACE-Step orqali yangi vokalli qo'shiq yaratilmoqda...")
-              prompt = (
-                  "Create an original, contemporary US chart-ready pop/R&B song "
-                  "with a memorable melodic hook, expressive natural-sounding "
-                  "lead singing voice, polished layered harmonies, modern punchy "
-                  "drums, warm bass, glossy synths and a professional radio mix. "
-                  "English lyrics, emotional but uplifting, fully sung vocals, "
-                  "not spoken word, not instrumental. Write a complete song "
-                  "with verse, catchy chorus and bridge. Avoid imitating any "
-                  "specific artist or existing song."
+              tags = (
+                  "modern US pop, contemporary R&B, catchy radio pop, "
+                  "soulful lead vocals, layered vocal harmonies, synth-pop, "
+                  "punchy drums, warm bass, polished studio production"
               )
+              lyrics = """[verse]
+              City lights are calling, I can feel the night
+              Every road before me turns into a light
+              I was chasing echoes, now I hear my name
+              Every little heartbeat says we're not the same
+
+              [pre-chorus]
+              We don't need a reason, we don't need to hide
+              Feel the rhythm rising, let it take us high
+
+              [chorus]
+              We come alive, alive tonight
+              Hands to the sky, we're burning bright
+              No looking back, no slowing down
+              We're making our own sound
+              We come alive, alive tonight
+
+              [verse]
+              New dreams on the horizon, colors in the rain
+              Turning all the silence into something brave
+              Every step is music, every breath is new
+              When the world is moving, I move with you
+
+              [bridge]
+              Oh, let the moment carry us away
+              Oh, we're stronger than yesterday
+
+              [chorus]
+              We come alive, alive tonight
+              Hands to the sky, we're burning bright
+              No looking back, no slowing down
+              We're making our own sound
+              We come alive, alive tonight
+              """
+              print("2. ACE-Step orqali inglizcha vokalli qo'shiq yaratilmoqda...")
               result = fal_client.subscribe(
-                  "fal-ai/ace-step/prompt-to-audio",
+                  "fal-ai/ace-step",
                   arguments={
-                      "prompt": prompt,
-                      "instrumental": False,
+                      "tags": tags,
+                      "lyrics": lyrics,
                       "duration": 180,
                       "enable_safety_checker": True,
                       "number_of_steps": 27
@@ -170,12 +200,12 @@ jobs:
               part="snippet,status",
               body={
                   "snippet": {
-                      "title": f"Modern Electronic Pop Music | USA Music Vibes {stamp}",
+                      "title": f"Original Pop & R&B Song with Vocals | USA Music Vibes {stamp}",
                       "description": (
                           "Discover fresh electronic pop instrumentals "
                           "with USA Music Vibes.\n\n"
                           "Subscribe for more original AI-generated music.\n"
-                          "#ElectronicMusic #PopMusic #USAMusicVibes"
+                          "#PopMusic #RnB #AIMusic #USAMusicVibes"
                       ),
                       "categoryId": "10",
                       "tags": [
@@ -183,7 +213,8 @@ jobs:
                           "modern pop music",
                           "dance music",
                           "synth music",
-                          "instrumental music",
+                          "AI vocal music",
+                          "R&B music",
                           "USA Music Vibes"
                       ]
                   },
