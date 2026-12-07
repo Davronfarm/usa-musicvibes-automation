@@ -59,9 +59,12 @@ jobs:
           model.eval()
 
           prompt = (
-              "Beautiful relaxing instrumental music, emotional piano, "
-              "soft cinematic strings, warm ambient atmosphere, "
-              "peaceful melody, professional studio quality, no vocals"
+              "Modern upbeat electronic pop instrumental, "
+              "catchy melodic synthesizer hooks, deep punchy bass, "
+              "energetic dance beat, uplifting emotional atmosphere, "
+              "rich layered synthesizers, polished contemporary "
+              "American pop production, professional studio quality, "
+              "no vocals"
           )
 
           print("2. Yangi AI musiqa yaratilmoqda...")
@@ -83,6 +86,7 @@ jobs:
           sample_rate = model.config.audio_encoder.sampling_rate
           audio = audio_values[0, 0].cpu().numpy()
           audio = np.clip(audio, -1, 1)
+
           wavfile.write(
               audio_file,
               sample_rate,
@@ -95,13 +99,21 @@ jobs:
               "ffmpeg", "-y",
               "-stream_loop", "-1", "-i", audio_file,
               "-f", "lavfi", "-i",
-              "color=c=0x10182b:s=1920x1080:r=25:d=180",
+              "color=c=0x080d20:s=1920x1080:r=25:d=180",
               "-filter_complex",
-              "[0:a]showwaves=s=1500x260:mode=p2p:rate=25:colors=white[wave];"
-              "[1:v][wave]overlay=(W-w)/2:(H-h)/2,"
+              "[1:v]hue=h='15+25*sin(t/7)':s=1.5,"
+              "drawgrid=width=120:height=120:thickness=1:"
+              "color=0x27345a@0.35[bg];"
+              "[0:a]asplit=2[a1][a2];"
+              "[a1]showwaves=s=1500x220:mode=cline:rate=25:"
+              "colors=0x00e5ff|0xff3cac[wave];"
+              "[a2]showspectrum=s=1500x180:mode=combined:"
+              "color=rainbow:slide=scroll:scale=log[spec];"
+              "[bg][spec]overlay=(W-w)/2:H*0.58[base];"
+              "[base][wave]overlay=(W-w)/2:H*0.30,"
               "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:"
-              "text='USA MUSIC VIBES':fontcolor=white:fontsize=56:"
-              "x=(w-text_w)/2:y=130[v]",
+              "text='USA MUSIC VIBES':fontcolor=white:fontsize=64:"
+              "x=(w-text_w)/2:y=100[v]",
               "-map", "[v]",
               "-map", "0:a",
               "-t", "180",
@@ -135,16 +147,20 @@ jobs:
               part="snippet,status",
               body={
                   "snippet": {
-                      "title": f"Relaxing Piano Music | USA Music Vibes {stamp}",
+                      "title": f"Modern Electronic Pop Music | USA Music Vibes {stamp}",
                       "description": (
-                          "Enjoy relaxing instrumental music by USA Music Vibes.\n\n"
-                          "Subscribe for more peaceful music."
+                          "Discover fresh electronic pop instrumentals "
+                          "with USA Music Vibes.\n\n"
+                          "Subscribe for more original AI-generated music.\n"
+                          "#ElectronicMusic #PopMusic #USAMusicVibes"
                       ),
                       "categoryId": "10",
                       "tags": [
-                          "relaxing music",
-                          "piano music",
-                          "ambient music",
+                          "electronic pop",
+                          "modern pop music",
+                          "dance music",
+                          "synth music",
+                          "instrumental music",
                           "USA Music Vibes"
                       ]
                   },
@@ -166,4 +182,3 @@ jobs:
           print("YouTube video ID:", response["id"])
           print("Video:", "https://www.youtube.com/watch?v=" + response["id"])
           PY
-          
